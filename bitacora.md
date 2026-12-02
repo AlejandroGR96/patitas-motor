@@ -123,3 +123,16 @@ Inicio	Atiende	Tipo	Llegó	Espera	Quién esperaba en ese momento
 9:20	Max	General	8:05	75	Sin urgencias; sale el primero en llegar
 9:40	Simón	General	8:20	80	Simón y Nala; sale el primero en llegar
 10:00	Nala	General	8:40	80	Solo Nala
+
+## Trazas
+
+Paso	          Operación	          Historial	                Pila deshacer	                 Pila rehacer
+0	                (inicio)	            [ ]	                      [  ]	                           [ ]
+1	                agregar A	            [A]	                      [agregar A]	                     [ ]
+2	                agregar B	           [A, B]	               [agregar B, agregar A]	               [ ]
+3	                eliminar A	          [B]	             [eliminar A, agregar B, agregar A]	       [ ]
+4	                deshacer	           [A, B]	              [agregar B, agregar A]	            [eliminar A]
+5	                deshacer	            [A]	                    [agregar A]	             [agregar B, eliminar A]
+6	                rehacer	             [A, B]	              [agregar B, agregar A]	            [eliminar A]
+7	                agregar C	          [A, B, C]	        [agregar C, agregar B, agregar A]	         [ ]
+8	                rehacer	            [A, B, C]	        [agregar C, agregar B, agregar A]	         [ ]

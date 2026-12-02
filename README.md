@@ -29,3 +29,6 @@ bitacora.md  diagramas, casos borde, complejidades y comparación lista vs. arre
 
 - `Recepcion`: dos colas (urgencias y generales); las urgencias se llaman primero.
 - `simulacion`: simula la mañana del sábado y reporta esperas y promedios.
+
+- `Pila`: pila LIFO con nodos (`tope`); apilar y desapilar en O(1).
+- `Editor`: envuelve `RegistroClinico` y permite deshacer y rehacer con dos pilas.
