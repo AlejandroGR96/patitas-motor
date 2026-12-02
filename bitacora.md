@@ -1,137 +1,73 @@
-# Bitácora — Patitas Motor
-## MiniReto 1: El nodo
-
-### Creación de la clase Nodo
-
-Se creó la clase `Nodo` en `src/Nodo.js`.
-
-Cada nodo contiene dos propiedades:
-
-- `dato`: almacena la información de la atención veterinaria.
-- `siguiente`: almacena la referencia al siguiente nodo o null si no existe otro.
-
-### Historial clínico de Lola
-
-Se crearon tres nodos:
-
-| Fecha | Motivo | Veterinario | Costo |
-|---|---|---|---:|
-| 02/02 | Vacunación | Dra. Ríos | $85.000 |
-| 15/03 | Control de peso | Dr. Gómez | $40.000 |
-| 20/05 | Limpieza dental | Dra. Ríos | $150.000 |
-
-### Diagrama de nodos
-
-```text
 cabeza
-  |
-  v
-[Nodo 1: Vacunación | 85.000]
-  |
-  v
-[Nodo 2: Control de peso | 40.000]
-  |
-  v
-[Nodo 3: Limpieza dental | 150.000]
-  |
-  v
- null
-```
+  │
+  ▼
+┌──────────────────────┐   ┌──────────────────────┐   ┌──────────────────────┐
+│ dato: Vacunación     │   │ dato: Control peso   │   │ dato: Limpieza dental│
+│ 02/02 Dra. Ríos      │   │ 15/03 Dr. Gómez      │   │ 20/05 Dra. Ríos      │
+│ $85.000              │   │ $40.000              │   │ $150.000             │
+│ siguiente: ●─────────┼──▶│ siguiente: ●─────────┼──▶│ siguiente: null      │
+└──────────────────────┘   └──────────────────────┘   └──────────────────────┘
 
-Cada nodo contiene los datos de una atención y una referencia que permite llegar al siguiente.
+=== AGREGAR AL FINAL ===
 
-### Recorrido del historial
+Caso 1: lista vacía
+  Antes:   cabeza → null    cola → null
+  Después: cabeza → [A|null]   cola → [A|null]   (¡mismo nodo!)
+  Cambian: cabeza, cola
 
-Se utilizó un ciclo while con la condición `actual !== null`.
+Caso 2: un nodo
+  Antes:   cabeza → [A|null]   cola → [A|null]
+  Después: cabeza → [A|●]─▶[B|null] ← cola
+  Cambian: A.siguiente = B, cola = B   (cabeza no cambia)
 
-El recorrido inicia desde cabeza, imprime la información de cada nodo y avanza mediante `actual = actual.siguiente`.
-
-No se utilizaron arreglos ni índices para recorrer el historial.
-
-### Costo total
-
-Se realizó un segundo recorrido para sumar el costo de cada atención.
-
-- Vacunación: $85.000.
-- Control de peso: $40.000.
-- Limpieza dental: $150.000.
-
-**Total: $275.000.**
-
-### Experimento del enlace perdido
-
-Se ejecutó la instrucción:
-
-```javascript
-nodo1.siguiente = null;
-```
-
-Esto desconectó el primer nodo del segundo.
-
-El recorrido comenzó desde cabeza y solamente imprimió la vacunación, porque el siguiente del primer nodo era null.
-
-Los nodos 2 y 3 dejaron de ser alcanzables desde la cabeza a través de la cadena, aunque los objetos seguían existiendo.
-
-Este experimento demuestra que la pérdida de una referencia puede impedir el acceso al resto del historial.
+Caso 3: varios nodos
+  Antes:   cabeza → [A]─▶[B]─▶[C|null] ← cola
+  Después: cabeza → [A]─▶[B]─▶[C]─▶[D|null] ← cola
+  Cambian: C.siguiente = D, cola = D   (cabeza no cambia)
 
 
-La lista contiene tres propiedades:
+=== AGREGAR AL INICIO ===
 
-cabeza: referencia al primer nodo.
+Caso 4: lista vacía
+  Igual que el caso 1: cabeza y cola apuntan al nuevo nodo.
 
-cola: referencia al último nodo.
+Caso 5: un nodo
+  Antes:   cabeza → [A|null] ← cola
+  Después: cabeza → [Z|●]─▶[A|null] ← cola
+  Cambian: Z.siguiente = A, cabeza = Z   (cola no cambia)
 
-tamanio: cantidad de nodos almacenados.
+Caso 6: varios nodos
+  Antes:   cabeza → [A]─▶[B]─▶[C|null] ← cola
+  Después: cabeza → [Z]─▶[A]─▶[B]─▶[C|null] ← cola
+  Cambian: Z.siguiente = A, cabeza = Z   (cola no cambia)
 
-Lista vacía
+Método	Complejidad	Por qué
+agregarAlFinal	O(1)	Usa cola directamente; un número fijo de asignaciones
+agregarAlInicio	O(1)	Solo reasigna cabeza y un enlace
+recorrer	O(n)	Visita cada nodo una vez
+aArreglo	O(n)	Llama a recorrer y agrega cada dato
+estaVacia	O(1)	Compara cabeza con null
+obtenerTamanio	O(1)	Devuelve el contador, no cuenta nodos
 
-cabeza = null
-cola = null
-tamanio = 0
+=== ELIMINAR LA CABEZA ===
+  Antes:   cabeza → [A]─▶[B]─▶[C|null] ← cola
+  Después: cabeza → [B]─▶[C|null] ← cola          (A queda fuera)
+  Cambia:  cabeza = A.siguiente
+  Si A era el único nodo: cabeza = null y cola = null
 
-Agregar al final en una lista vacía
+=== ELIMINAR UN NODO INTERMEDIO ===
+  Antes:   cabeza → [A]─▶[B]─▶[C]─▶[D|null] ← cola
+  Después: cabeza → [A]─▶[C]─▶[D|null] ← cola     (B queda fuera)
+  Cambia:  anterior(A).siguiente = actual(B).siguiente
+  cabeza y cola no cambian
 
-cabeza ──┐
-         v
-       [Nuevo] ──> null
-         ^
-cola ────┘
+=== ELIMINAR LA COLA ===
+  Antes:   cabeza → [A]─▶[B]─▶[C|null] ← cola
+  Después: cabeza → [A]─▶[B|null] ← cola          (C queda fuera)
+  Cambia:  anterior(B).siguiente = null  y  cola = B
+  Hay que llegar hasta B para saber quién es el penúltimo
 
-tamanio = 1
-
-Se creó src/ListaEnlazada.js.
-
-La clase implementa:
-
-agregarAlFinal(dato)
-
-agregarAlInicio(dato)
-
-recorrer(callback)
-
-aArreglo()
-
-estaVacia()
-
-obtenerTamanio()
-
-
-Se creó pruebas/lista.js para comprobar los seis escenarios:
-
-Agregar al final de una lista vacía.
-
-Agregar al inicio de una lista vacía.
-
-Agregar al final de una lista con un nodo.
-
-Agregar al inicio de una lista con un nodo.
-
-Agregar al final de una lista con varios nodos.
-
-Agregar al inicio de una lista con varios nodos.
-
-Se implementó recorrer(callback).
-
-Esta función recibe otra función y la ejecuta para cada dato de la lista.
-
-El callback permite reutilizar el recorrido para diferentes tareas, como imprimir datos, calcular totales o realizar análisis.
+Método	Complejidad	Por qué
+buscar	O(n)	En el peor caso recorre todos los nodos
+insertarDespuesDe	O(n)	Buscar es O(n); el enlace en sí es O(1)
+eliminar	O(n)	Buscar es O(n); reenlazar es O(1)
