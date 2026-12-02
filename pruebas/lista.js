@@ -1,201 +1,82 @@
+const assert = require('assert');
+const ListaEnlazada = require('../src/ListaEnlazada');
 
-const ListaEnlazada = require("../src/ListaEnlazada.js");
-const assert = require("node:assert/strict");
+// Cuenta los nodos reales siguiendo los enlaces
+function contarNodos(lista) {
+    let n = 0;
+    let actual = lista.cabeza;
+    while (actual !== null) {
+        n++;
+        actual = actual.siguiente;
+    }
+    return n;
+}
 
-// Datos de prueba
-const vacunacion = {
-    fecha: "02/02",
-    motivo: "Vacunación",
-    veterinario: "Dra. Ríos",
-    costo: 85000
-};
+// Verifica el estado completo de la lista
+function verificar(lista, esperado) {
+    assert.deepStrictEqual(lista.aArreglo(), esperado, 'orden incorrecto');
+    assert.strictEqual(lista.tamanio, esperado.length, 'tamanio incorrecto');
+    assert.strictEqual(lista.tamanio, contarNodos(lista), 'tamanio != nodos reales');
+    assert.strictEqual(lista.obtenerTamanio(), esperado.length);
+    assert.strictEqual(lista.estaVacia(), esperado.length === 0);
 
-const controlPeso = {
-    fecha: "15/03",
-    motivo: "Control de peso",
-    veterinario: "Dr. Gómez",
-    costo: 40000
-};
-
-const limpiezaDental = {
-    fecha: "20/05",
-    motivo: "Limpieza dental",
-    veterinario: "Dra. Ríos",
-    costo: 150000
-};
-
-const desparasitacion = {
-    fecha: "10/01",
-    motivo: "Desparasitación",
-    veterinario: "Dr. Gómez",
-    costo: 30000
-};
-
-const consulta = {
-    fecha: "05/06",
-    motivo: "Consulta general",
-    veterinario: "Dra. Ríos",
-    costo: 50000
-};
-
-// Función auxiliar para verificar el estado de una lista
-function verificarLista(lista, datosEsperados, mensaje) {
-    assert.deepStrictEqual(
-        lista.aArreglo(),
-        datosEsperados,
-        `${mensaje}: el orden de los datos es incorrecto`
-    );
-
-    assert.strictEqual(
-        lista.obtenerTamanio(),
-        datosEsperados.length,
-        `${mensaje}: tamaño incorrecto`
-    );
-
-    assert.strictEqual(
-        lista.estaVacia(),
-        datosEsperados.length === 0,
-        `${mensaje}: estado de lista vacía incorrecto`
-    );
-
-    if (datosEsperados.length === 0) {
+    if (esperado.length === 0) {
         assert.strictEqual(lista.cabeza, null);
         assert.strictEqual(lista.cola, null);
     } else {
-        assert.strictEqual(
-            lista.cabeza.dato,
-            datosEsperados[0],
-            `${mensaje}: cabeza incorrecta`
-        );
-
-        assert.strictEqual(
-            lista.cola.dato,
-            datosEsperados[datosEsperados.length - 1],
-            `${mensaje}: cola incorrecta`
-        );
-
-        assert.strictEqual(
-            lista.cola.siguiente,
-            null,
-            `${mensaje}: la cola debe apuntar a null`
-        );
+        assert.strictEqual(lista.cabeza.dato, esperado[0], 'cabeza incorrecta');
+        assert.strictEqual(lista.cola.dato, esperado[esperado.length - 1], 'cola incorrecta');
+        assert.strictEqual(lista.cola.siguiente, null, 'la cola debe apuntar a null');
     }
-
-    console.log(`OK: ${mensaje}`);
 }
 
-// PRUEBA 1: FINAL EN LISTA VACÍA
+// Caso 1: agregar al final en lista vacía
+let lista = new ListaEnlazada();
+verificar(lista, []);
+lista.agregarAlFinal(1);
+verificar(lista, [1]);
+assert.strictEqual(lista.cabeza, lista.cola, 'cabeza y cola deben ser el mismo nodo');
+console.log('Caso 1 OK: final en lista vacía');
 
-console.log("\n===== PRUEBA 1 =====");
+// Caso 2: agregar al final con un nodo
+lista.agregarAlFinal(2);
+verificar(lista, [1, 2]);
+console.log('Caso 2 OK: final con un nodo');
 
-const lista1 = new ListaEnlazada();
+// Caso 3: agregar al final con varios nodos
+lista.agregarAlFinal(3);
+lista.agregarAlFinal(4);
+verificar(lista, [1, 2, 3, 4]);
+console.log('Caso 3 OK: final con varios nodos');
 
-lista1.agregarAlFinal(vacunacion);
+// Caso 4: agregar al inicio en lista vacía
+lista = new ListaEnlazada();
+lista.agregarAlInicio(10);
+verificar(lista, [10]);
+assert.strictEqual(lista.cabeza, lista.cola, 'cabeza y cola deben ser el mismo nodo');
+console.log('Caso 4 OK: inicio en lista vacía');
 
-verificarLista(
-    lista1,
-    [vacunacion],
-    "Agregar al final de una lista vacía"
-);
+// Caso 5: agregar al inicio con un nodo
+lista.agregarAlInicio(9);
+verificar(lista, [9, 10]);
+console.log('Caso 5 OK: inicio con un nodo');
 
-// PRUEBA 2: INICIO EN LISTA VACÍA
+// Caso 6: agregar al inicio con varios nodos
+lista.agregarAlInicio(8);
+lista.agregarAlInicio(7);
+verificar(lista, [7, 8, 9, 10]);
+console.log('Caso 6 OK: inicio con varios nodos');
 
-console.log("\n===== PRUEBA 2 =====");
+// Mezcla: inicio y final juntos
+lista.agregarAlFinal(11);
+lista.agregarAlInicio(6);
+verificar(lista, [6, 7, 8, 9, 10, 11]);
+console.log('Mezcla OK');
 
-const lista2 = new ListaEnlazada();
+// recorrer con callback
+const vistos = [];
+lista.recorrer((d) => vistos.push(d * 2));
+assert.deepStrictEqual(vistos, [12, 14, 16, 18, 20, 22]);
+console.log('recorrer OK');
 
-lista2.agregarAlInicio(vacunacion);
-
-verificarLista(
-    lista2,
-    [vacunacion],
-    "Agregar al inicio de una lista vacía"
-);
-
-
-// PRUEBA 3: FINAL CON UN NODO
-
-console.log("\n===== PRUEBA 3 =====");
-
-const lista3 = new ListaEnlazada();
-
-lista3.agregarAlFinal(vacunacion);
-lista3.agregarAlFinal(controlPeso);
-
-verificarLista(
-    lista3,
-    [vacunacion, controlPeso],
-    "Agregar al final de una lista con un nodo"
-);
-
-
-// PRUEBA 4: INICIO CON UN NODO
-
-
-console.log("\n===== PRUEBA 4 =====");
-
-const lista4 = new ListaEnlazada();
-
-lista4.agregarAlFinal(vacunacion);
-lista4.agregarAlInicio(controlPeso);
-
-verificarLista(
-    lista4,
-    [controlPeso, vacunacion],
-    "Agregar al inicio de una lista con un nodo"
-);
-
-// PRUEBA 5: FINAL CON VARIOS NODOS
-
-
-console.log("\n===== PRUEBA 5 =====");
-
-const lista5 = new ListaEnlazada();
-
-lista5.agregarAlFinal(vacunacion);
-lista5.agregarAlFinal(controlPeso);
-lista5.agregarAlFinal(limpiezaDental);
-lista5.agregarAlFinal(consulta);
-
-verificarLista(
-    lista5,
-    [vacunacion, controlPeso, limpiezaDental, consulta],
-    "Agregar al final de una lista con varios nodos"
-);
-
-
-// PRUEBA 6: INICIO CON VARIOS NODOS
-
-
-console.log("\n===== PRUEBA 6 =====");
-
-const lista6 = new ListaEnlazada();
-
-lista6.agregarAlFinal(vacunacion);
-lista6.agregarAlFinal(controlPeso);
-lista6.agregarAlFinal(limpiezaDental);
-lista6.agregarAlInicio(desparasitacion);
-
-verificarLista(
-    lista6,
-    [desparasitacion, vacunacion, controlPeso, limpiezaDental],
-    "Agregar al inicio de una lista con varios nodos"
-);
-
-// PRUEBA ADICIONAL: CALLBACK
-
-
-console.log("\n===== RECORRIDO CON CALLBACK =====");
-
-lista6.recorrer((dato) => {
-    console.log(`${dato.fecha} | ${dato.motivo} | $${dato.costo}`);
-});
-
-
-// PRUEBA ADICIONAL: TAMAÑO Y ESTADO
-
-
-console.log("\n===== INFORMACIÓN DE LA LISTA =====");
-console.log("Está vacía:", lista6.estaVacia());
-console.log("Tamaño:", lista6.obtenerTamanio());
-console.log("\nTODAS LAS PRUEBAS FINALIZARON CORRECTAMENTE");
+console.log('\nTodas las pruebas pasaron');
