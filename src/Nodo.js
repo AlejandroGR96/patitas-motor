@@ -1,7 +1,7 @@
 class Nodo {
     constructor(dato) {
-        this.dato = dato;      // la atención clínica
-        this.siguiente = null; // referencia al próximo nodo
+        this.dato = dato;      // la atención clinica
+        this.siguiente = null; // referencia a la proxima atencion
     }
 }
 

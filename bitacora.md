@@ -71,3 +71,15 @@ Método	Complejidad	Por qué
 buscar	O(n)	En el peor caso recorre todos los nodos
 insertarDespuesDe	O(n)	Buscar es O(n); el enlace en sí es O(1)
 eliminar	O(n)	Buscar es O(n); reenlazar es O(1)
+
+## Lista enlazada vs. arreglo
+
+| Operación | ListaEnlazada (cabeza y cola) | Arreglo | Por qué |
+|---|---|---|---|
+| Agregar al final | O(1) | O(1) amortizado | Lista: usa `cola`. Arreglo: `push` agrega sin mover nada, salvo cuando debe crecer. |
+| Agregar al inicio | O(1) | O(n) | Lista: solo reasigna `cabeza`. Arreglo: hay que correr todos los elementos una posición. |
+| Acceder a la atención número k | O(k), es decir O(n) | O(1) | Lista: hay que avanzar k nodos desde la cabeza. Arreglo: acceso directo por índice. |
+| Buscar | O(n) | O(n) | Ambos revisan elemento por elemento en el peor caso. |
+| Eliminar la primera | O(1) | O(n) | Lista: `cabeza = cabeza.siguiente`. Arreglo: `shift` corre todos los elementos. |
+
+Conclusión: la lista gana cuando se inserta o elimina en los extremos (inicio), y el arreglo gana cuando se necesita acceso por posición. Para un historial que crece al final y se recorre completo, ambas sirven; la lista pierde solo si se consulta
