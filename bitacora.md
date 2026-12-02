@@ -114,3 +114,12 @@ Si se desencola hasta vaciar:
 |---|---|---|
 | Encolar 4.309  | ___ ms | ___ ms (push) |
 | Desencolar 1.779 | ___ ms | ___ ms (shift) |
+
+Inicio	Atiende	Tipo	Llegó	Espera	Quién esperaba en ese momento
+8:00	Toby	General	8:00	0	Solo Toby; Max llega recién a las 8:05
+8:20	Luna	Urgencia	8:10	30	Max (G), Luna (U), Simón (G): gana la urgencia
+8:40	Kira	Urgencia	8:25	15	Max, Simón, Kira (U), Nala (G): gana la urgencia
+9:00	Rocky	Urgencia	9:00	0	Max, Simón, Nala y Rocky, que llega justo a las 9:00
+9:20	Max	General	8:05	75	Sin urgencias; sale el primero en llegar
+9:40	Simón	General	8:20	80	Simón y Nala; sale el primero en llegar
+10:00	Nala	General	8:40	80	Solo Nala

@@ -26,3 +26,6 @@ src/       Nodo, ListaEnlazada, RegistroClinico, datos y reporte
 pruebas/   pruebas de cada estructura
 bitacora.md  diagramas, casos borde, complejidades y comparación lista vs. arreglo
 ```
+
+- `Recepcion`: dos colas (urgencias y generales); las urgencias se llaman primero.
+- `simulacion`: simula la mañana del sábado y reporta esperas y promedios.
