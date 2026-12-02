@@ -83,3 +83,34 @@ eliminar	O(n)	Buscar es O(n); reenlazar es O(1)
 | Eliminar la primera | O(1) | O(n) | Lista: `cabeza = cabeza.siguiente`. Arreglo: `shift` corre todos los elementos. |
 
 Conclusión: la lista gana cuando se inserta o elimina en los extremos (inicio), y el arreglo gana cuando se necesita acceso por posición. Para un historial que crece al final y se recorre completo, ambas sirven; la lista pierde solo si se consulta
+
+=== COLA DE LA SALA DE ESPERA ===
+
+Cola vacía:
+  frente → null     final → null
+
+Encolar Lola:
+  frente → [Lola|null] ← final          (frente y final: el mismo nodo)
+
+Encolar Toby:
+  frente → [Lola]─▶[Toby|null] ← final
+  Cambian: Lola.siguiente = Toby, final = Toby
+
+Encolar Mía:
+  frente → [Lola]─▶[Toby]─▶[Mía|null] ← final
+  Cambian: Toby.siguiente = Mía, final = Mía
+
+Desencolar una vez (sale Lola, la primera en llegar):
+  frente → [Toby]─▶[Mía|null] ← final
+  Cambia: frente = Lola.siguiente   (final no cambia)
+
+Si se desencola hasta vaciar:
+  al sacar al último, frente queda en null, y por eso final también
+  debe pasar a null. Si no, final apuntaría a un nodo que ya no existe.
+
+  ## Medición con 100.000 turnos
+
+| Operación | Cola (nodos) | Arreglo |
+|---|---|---|
+| Encolar 4.309  | ___ ms | ___ ms (push) |
+| Desencolar 1.779 | ___ ms | ___ ms (shift) |
