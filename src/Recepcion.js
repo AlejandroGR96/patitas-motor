@@ -23,6 +23,10 @@ class Recepcion {
         }
         return this.generales.desencolar();
     }
+
+    salaVacia() {
+        return this.urgencias.estaVacia() && this.generales.estaVacia();
+    }
 }
 
 module.exports = Recepcion;

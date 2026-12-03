@@ -117,7 +117,7 @@ Si se desencola hasta vaciar:
 
 Inicio	Atiende	Tipo	Llegó	Espera	Quién esperaba en ese momento
 8:00	Toby	General	8:00	0	Solo Toby; Max llega recién a las 8:05
-8:20	Luna	Urgencia	8:10	30	Max (G), Luna (U), Simón (G): gana la urgencia
+8:20  Luna  Urgencia  8:10  10  Max (G), Luna (U), Simón (G): gana la urgencia |
 8:40	Kira	Urgencia	8:25	15	Max, Simón, Kira (U), Nala (G): gana la urgencia
 9:00	Rocky	Urgencia	9:00	0	Max, Simón, Nala y Rocky, que llega justo a las 9:00
 9:20	Max	General	8:05	75	Sin urgencias; sale el primero en llegar
@@ -136,3 +136,15 @@ Paso	          Operación	          Historial	                Pila deshacer	    
 6	                rehacer	             [A, B]	              [agregar B, agregar A]	            [eliminar A]
 7	                agregar C	          [A, B, C]	        [agregar C, agregar B, agregar A]	         [ ]
 8	                rehacer	            [A, B, C]	        [agregar C, agregar B, agregar A]	         [ ]
+
+### Discrepancia entre simulación y cálculo manual
+
+- **Síntoma:** la prueba esperaba un promedio de urgencias de 15 min y el programa
+  dio 8,33 min.
+- **Hipótesis:** el programa tenía un error de prioridad o de reloj, o el cálculo
+  manual tenía un error aritmético. Revisé las esperas una por una: Toby, Kira,
+  Rocky, Max, Simón y Nala coincidían; Luna no (manual 30, programa 10).
+- **Corrección:** Luna llegó a las 8:10 y fue atendida a las 8:20, o sea 10 min.
+  El error estaba en la resta manual. Corregí la traza, el promedio y las pruebas.
+- **Verificación:** el orden de atención, las horas de inicio y las otras seis
+  esperas coincidían desde el principio.
