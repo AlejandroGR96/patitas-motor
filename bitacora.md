@@ -148,3 +148,69 @@ Paso	          Operación	          Historial	                Pila deshacer	    
   El error estaba en la resta manual. Corregí la traza, el promedio y las pruebas.
 - **Verificación:** el orden de atención, las horas de inicio y las otras seis
   esperas coincidían desde el principio.
+
+## Diseño de las funciones recursivas
+
+| Función | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| `contarServicios(cat)` | Categoría sin subcategorías: el ciclo no se ejecuta y devuelve solo `servicios.length` | Se llama a sí misma con cada subcategoría, una estructura más pequeña (un nivel más abajo) | Suma: servicios propios + lo que devuelve cada subcategoría |
+| `listarCatalogo(cat, nivel)` | Categoría sin subcategorías: imprime su nombre y servicios, y no hay llamadas | Se llama con cada subcategoría y `nivel + 1` | No devuelve valor: el resultado es el orden de impresión (primero la categoría y sus servicios, después sus subcategorías) |
+| `profundidad(cat)` | Categoría sin subcategorías: la profundidad es 1 | Se llama con cada subcategoría | `1 + ` la mayor profundidad entre las subcategorías |
+
+Estado de la pila (tope a la derecha)             Qué ocurre
+─────────────────────────────────────────────     ──────────────────────────────────────────
+1. [Cirugías]                                     Entra: total = 0 (no tiene servicios propios).
+                                                  Recorre la primera subcategoría.
+2. [Cirugías, Esterilización]                     Llamada recursiva: total = 2 (Gata, Perra).
+                                                  No tiene subcategorías: devuelve 2.
+3. [Cirugías]                                     Esterilización sale de la pila.
+                                                  total = 0 + 2 = 2.
+4. [Cirugías, Limpieza dental]                    Llamada recursiva: total = 1 (Con anestesia).
+                                                  No tiene subcategorías: devuelve 1.
+5. [Cirugías]                                     Limpieza dental sale de la pila.
+                                                  total = 2 + 1 = 3.
+6. []                                             Cirugías termina y devuelve 3.
+
+## Diseño de las funciones de búsqueda y paquetes
+
+| Función | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| `buscarServicio` | Servicio hallado entre los propios (se devuelve), o categoría sin subcategorías y sin coincidencia (`null`) | Cada subcategoría | Se devuelve el primer resultado distinto de `null` y se corta |
+| `rutaDeServicio` | Igual que la anterior, devolviendo `[categoría, servicio]` | Cada subcategoría | Se antepone el nombre de la categoría actual a la ruta recibida |
+| `sumaServicios` (auxiliar de `precioPaquete`) | Sin subcategorías: suma solo sus servicios | Cada subcategoría | Suma: propios + resultados de las subcategorías |
+| `precioPaquete` (principal) | No es recursiva | | Aplica el 10 % una vez sobre `sumaServicios` |
+| `recolectarEnRango` (auxiliar) | Sin subcategorías: solo revisa sus servicios | Cada subcategoría | No devuelve valor: agrega al arreglo acumulador |
+| `serviciosEnRango` (principal) | No es recursiva | | Crea el arreglo, llama a la auxiliar y lo devuelve |
+
+Complejidad: las cuatro funciones son O(n) en el peor caso (n = categorías + servicios).
+`buscarServicio` y `rutaDeServicio` pueden terminar antes si el servicio aparece pronto.
+
+## Error común: aplicar el descuento en cada llamada recursiva
+
+Versión incorrecta: cada llamada devuelve `total * 0.9`.
+
+Paquete "Cirugías":
+- Esterilización: (280.000 + 350.000) × 0,9 = 567.000
+- Limpieza dental: 150.000 × 0,9 = 135.000
+- Cirugías: (0 + 567.000 + 135.000) × 0,9 = **631.800**
+
+Resultado correcto: 780.000 × 0,9 = **702.000**
+Diferencia: 70.200 pesos de más descuento. Cada servicio de Cirugías se descontó
+dos veces (0,9 × 0,9 = 0,81), es decir, un 19 % en lugar de 10 %.
+
+Catálogo completo:
+- Versión incorrecta: **970.380**
+- Versión correcta: 1.300.000 × 0,9 = **1.170.000**
+- Descuento real de la versión incorrecta: cerca de 25,4 %.
+
+Por qué ocurre: una categoría que está a profundidad d dentro del paquete recibe
+el descuento d + 1 veces (una por cada llamada recursiva que la contiene), así que
+cuanto más profundo está un servicio, más descuento acumula. En el catálogo completo,
+Dermatología (categoría a profundidad 2) se descuenta 3 veces: 0,9³ = 0,729.
+
+Por qué es incorrecto: el descuento es una propiedad del paquete completo, no de
+cada categoría. La recursión debe encargarse solo de sumar; lo que se aplica
+una única vez va fuera, en la función principal.
+
+Corrección: separar `sumaServicios` (recursiva, sin descuento) de `precioPaquete`
+(no recursiva, aplica el 10 % una vez).

@@ -32,3 +32,7 @@ bitacora.md  diagramas, casos borde, complejidades y comparación lista vs. arre
 
 - `Pila`: pila LIFO con nodos (`tope`); apilar y desapilar en O(1).
 - `Editor`: envuelve `RegistroClinico` y permite deshacer y rehacer con dos pilas.
+
+- `catalogo`: catálogo de servicios anidado con funciones recursivas (`contarServicios`, `listarCatalogo`, `profundidad`).
+
+- catalogo:búsqueda de servicios, rutas, precio de paquetes con descuento y filtro por rango de precios", y el comando node pruebas/busquedas.js.

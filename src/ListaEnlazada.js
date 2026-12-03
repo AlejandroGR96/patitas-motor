@@ -1,5 +1,43 @@
 const Nodo = require('./Nodo');
 
+// --- NUEVO: formato y auxiliares recursivas (caso base: nodo === null) ---
+const formatoPesos = (n) => '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const formatoAtencion = (a) =>
+    `${a.fecha} | ${a.motivo} | ${a.veterinario} | ${formatoPesos(a.costo)}`;
+
+function contarDesde(nodo) {
+    if (nodo === null) {
+        return 0;
+    }
+    return 1 + contarDesde(nodo.siguiente);
+}
+
+function costoDesde(nodo) {
+    if (nodo === null) {
+        return 0;
+    }
+    return nodo.dato.costo + costoDesde(nodo.siguiente);
+}
+
+function buscarDesde(nodo, condicion) {
+    if (nodo === null) {
+        return null;
+    }
+    if (condicion(nodo.dato)) {
+        return nodo.dato;
+    }
+    return buscarDesde(nodo.siguiente, condicion);
+}
+
+// Primero baja hasta el final y recién al volver imprime
+function imprimirDesde(nodo, formato) {
+    if (nodo === null) {
+        return;
+    }
+    imprimirDesde(nodo.siguiente, formato);
+    console.log(formato(nodo.dato));
+}
+
 class ListaEnlazada {
     constructor() {
         this.cabeza = null;
@@ -75,14 +113,14 @@ class ListaEnlazada {
             actual = actual.siguiente;
         }
         if (actual === null) {
-            return false; 
+            return false;
         }
 
         const nuevo = new Nodo(dato);
-        nuevo.siguiente = actual.siguiente; 
-        actual.siguiente = nuevo;           
+        nuevo.siguiente = actual.siguiente;
+        actual.siguiente = nuevo;
         if (actual === this.cola) {
-            this.cola = nuevo;                
+            this.cola = nuevo;
         }
         this.tamanio++;
         return true;
@@ -98,23 +136,50 @@ class ListaEnlazada {
             actual = actual.siguiente;
         }
         if (actual === null) {
-            return null; 
+            return null;
         }
 
         if (anterior === null) {
-            this.cabeza = actual.siguiente;   
+            this.cabeza = actual.siguiente;
         } else {
             anterior.siguiente = actual.siguiente;
         }
         if (actual === this.cola) {
-            this.cola = anterior;      
+            this.cola = anterior;
         }
 
-        actual.siguiente = null;            
+        actual.siguiente = null;
         this.tamanio--;
         return actual.dato;
     }
-}
 
+    // --- NUEVO: versiones recursivas ---
+
+    tamanioRecursivo() {
+        return contarDesde(this.cabeza);
+    }
+
+    costoTotalRecursivo() {
+        return costoDesde(this.cabeza);
+    }
+
+    buscarRecursivo(condicion) {
+        return buscarDesde(this.cabeza, condicion);
+    }
+
+    // De la atención más reciente a la más antigua, sin arreglos ni pilas explícitas
+    imprimirAlReves(formato = formatoAtencion) {
+        imprimirDesde(this.cabeza, formato);
+    }
+
+    // --- NUEVO: equivalente iterativo de costoTotalRecursivo ---
+    costoTotal() {
+        let total = 0;
+        this.recorrer((a) => {
+            total += a.costo;
+        });
+        return total;
+    }
+}
 
 module.exports = ListaEnlazada;
